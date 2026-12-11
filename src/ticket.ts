@@ -73,6 +73,8 @@ function leavesRepository(entry: string): boolean {
   return (
     path.posix.isAbsolute(entry) ||
     path.win32.isAbsolute(entry) ||
+    // "C:temp" is relative to a drive, so isAbsolute() does not catch it.
+    /^[a-z]:/i.test(entry) ||
     entry.split(/[\\/]/).includes('..')
   );
 }
@@ -94,7 +96,7 @@ export function parseTicket(text: string): TicketResult {
   if (badPath !== undefined) {
     return fail(
       'allowed_paths',
-      `allowed_paths has a path that is absolute or has "..": ${JSON.stringify(badPath)}`,
+      `allowed_paths has a path that is absolute, has a drive letter or has "..": ${JSON.stringify(badPath)}`,
     );
   }
 

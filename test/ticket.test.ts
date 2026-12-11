@@ -153,6 +153,8 @@ describe('allowed_paths stay inside the repository', () => {
     '/etc/hosts',
     'C:\\temp',
     'C:/temp',
+    'C:temp',
+    'd:x',
     '\\\\server\\share',
     '..',
     '../x',
