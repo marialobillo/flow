@@ -43,3 +43,5 @@ context: |
 rules:
   proposal:
     - Always state what is out of scope
+  tasks:
+    - Each task is one behavior and one verify step. Do not add tasks that the issue did not ask for.
