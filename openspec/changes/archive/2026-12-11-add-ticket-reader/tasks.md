@@ -11,6 +11,7 @@
 - [x] 2.2 Return errors for a missing file, missing or open front matter, and invalid YAML. Verify each has a test, and that an error from bad YAML does not contain the file content.
 - [x] 2.3 Return errors that name the field for a missing field, wrong type, blank text and empty list. Verify there is at least one test per case, for each field it applies to.
 - [x] 2.4 Reject absolute paths and `..` segments. Verify tests cover POSIX and Windows absolute paths, `..` with both separators, and that `src/a..b.ts` is accepted.
+- [x] 2.5 Reject paths that start with a drive letter and a colon. Verify tests for `C:temp` and `d:x` pass, and `npm test` passes.
 
 ## 3. Final check
 

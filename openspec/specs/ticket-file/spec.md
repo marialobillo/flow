@@ -1,10 +1,10 @@
-# Spec Delta
+# ticket-file Specification
 
 ## Purpose
 
 Defines the ticket file that flow and people both read: its fields, what reading it returns, and when it is rejected.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Ticket file format
 A ticket SHALL be a Markdown file that starts with YAML front matter between two `---` lines. The front matter MUST have `title` (text), `allowed_paths` (list of text) and `verify_commands` (list of text). The text after the front matter is the ticket body. Other front matter fields SHALL be ignored.
@@ -17,6 +17,10 @@ A ticket SHALL be a Markdown file that starts with YAML front matter between two
 - **WHEN** a valid ticket also has a field that is not listed above
 - **THEN** the read succeeds and the extra field is not returned
 
+#### Scenario: CRLF line endings or byte order mark
+- **WHEN** a valid ticket uses CRLF line endings, starts with a byte order mark, or both
+- **THEN** the read succeeds with the same fields, and the body keeps its line endings
+
 ### Requirement: Unreadable tickets are rejected
 Reading SHALL return an error, and not crash, when the file cannot be read or has no valid front matter. The error MUST say what is wrong, and names no field.
 
@@ -28,8 +32,20 @@ Reading SHALL return an error, and not crash, when the file cannot be read or ha
 - **WHEN** the file does not start with a front matter block, or the block is not closed
 - **THEN** the result is an error that says the front matter is missing
 
+#### Scenario: Text before the front matter
+- **WHEN** there is any text before the opening `---` line
+- **THEN** the result is an error that says the front matter is missing
+
 #### Scenario: Front matter is not a valid mapping
 - **WHEN** the front matter is not valid YAML, or is not a set of named fields
+- **THEN** the result is an error that says the front matter is invalid
+
+#### Scenario: Repeated field
+- **WHEN** the front matter has the same field twice
+- **THEN** the result is an error that says the front matter is invalid
+
+#### Scenario: Alias with no target
+- **WHEN** the front matter uses a YAML alias that points to nothing
 - **THEN** the result is an error that says the front matter is invalid
 
 ### Requirement: Required fields are checked
@@ -59,10 +75,14 @@ Reading SHALL reject an empty `allowed_paths` or `verify_commands`.
 - **THEN** the error names `verify_commands`
 
 ### Requirement: Allowed paths stay inside the repository
-Reading SHALL reject a path in `allowed_paths` that is absolute or has a `..` segment. The error MUST name `allowed_paths` and the bad path.
+Reading SHALL reject a path in `allowed_paths` that is absolute, starts with a drive letter and a colon, or has a `..` segment. The error MUST name `allowed_paths` and the bad path.
 
 #### Scenario: Absolute path
 - **WHEN** a path is absolute, such as `/etc/hosts` or `C:\temp`
+- **THEN** the error names `allowed_paths` and that path
+
+#### Scenario: Drive letter
+- **WHEN** a path starts with a drive letter and a colon, such as `C:temp` or `d:x`
 - **THEN** the error names `allowed_paths` and that path
 
 #### Scenario: Parent segment
@@ -71,4 +91,8 @@ Reading SHALL reject a path in `allowed_paths` that is absolute or has a `..` se
 
 #### Scenario: Dots inside a name
 - **WHEN** a path has two dots inside a name, such as `src/a..b.ts`
+- **THEN** the path is accepted
+
+#### Scenario: Names that start or end with dots
+- **WHEN** a path has a segment that is not exactly `..`, such as `..env.example` or `src/...`
 - **THEN** the path is accepted

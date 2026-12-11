@@ -8,7 +8,7 @@ flow needs the ticket as a file, so the check outside the agent and the people r
 
 - Define the ticket file: a Markdown file with front matter that has `title`, `allowed_paths` and `verify_commands`.
 - Add a function that reads a ticket file and returns its data, or a clear error that names the wrong field.
-- Reject bad tickets: a missing field, an empty `allowed_paths`, an empty `verify_commands`, and a path that is absolute or has `..`.
+- Reject bad tickets: a missing field, an empty `allowed_paths`, an empty `verify_commands`, and a path that is absolute, starts with a drive letter, or has `..`.
 - Set up the TypeScript project, with tests run by the built-in `node:test`.
 
 Out of scope:
