@@ -2,7 +2,7 @@
 
 ## Context
 
-The only code is the ticket reader in `src/ticket.ts`. It returns a `Ticket` whose `allowed_paths` are not absolute and have no `..`. There is no command line yet. The check judges work done by an agent, so the agent's repository settings must not change what the check sees. See proposal.md for the motivation and specs/allowed-paths-check/spec.md for the behavior.
+The only code is the ticket reader in `src/ticket.ts`. It returns a `Ticket` whose `allowed_paths` are not absolute and have no `..`. There is no command line yet. The check judges work done by an agent, so user diff settings must not change what the check sees. See proposal.md for the motivation and specs/allowed-paths-check/spec.md for the behavior.
 
 ## Goals / Non-Goals
 
@@ -30,6 +30,7 @@ The only code is the ticket reader in `src/ticket.ts`. It returns a `Ticket` who
 
 ## Risks / Trade-offs
 
+- [A replace ref created in the repository can change what `diff-tree` compares and so hide a change] → Accepted, because the check does not protect against an agent that changes git internals.
 - [The list is the net difference: a file changed and then put back is not listed, but stays in the history] → Accepted. The check judges the result of the branch.
 - [Files that are not committed are not checked] → The check is about the branch. The caller must check only committed work.
 - [If the base is not an ancestor of the branch, changes made only on the base side are listed too] → This can only add files, so the check does not pass by mistake because of it.
