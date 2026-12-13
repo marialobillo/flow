@@ -6,6 +6,9 @@
   "engines": {
     "node": ">=24"
   },
+  "bin": {
+    "flow": "./src/cli.ts"
+  },
   "scripts": {
     "test": "tsc && node --test"
   },
